@@ -22,6 +22,7 @@ export function notifyClientsChanged() {
 // The client's own pages. Surveys first and default: this app is for building voice surveys.
 const CLIENT_SECTIONS = [
   { path: '', label: 'Surveys' },
+  { path: '/agents', label: 'Agents' },
   { path: '/knowledge-base', label: 'Knowledge base' },
   { path: '/details', label: 'Client details' },
 ];
