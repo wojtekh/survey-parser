@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 
 interface ClientListItem {
   clientId: string;
@@ -19,6 +19,13 @@ export function notifyClientsChanged() {
   window.dispatchEvent(new CustomEvent('cw:clients-changed'));
 }
 
+// The client's own pages. Surveys first and default: this app is for building voice surveys.
+const CLIENT_SECTIONS = [
+  { path: '', label: 'Surveys' },
+  { path: '/knowledge-base', label: 'Knowledge base' },
+  { path: '/details', label: 'Client details' },
+];
+
 function monogram(name: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -28,6 +35,7 @@ function monogram(name: string): string {
 export default function ClientsLayout({ children }: { children: React.ReactNode }) {
   const params = useParams();
   const activeClientId = params?.clientId as string | undefined;
+  const pathname = usePathname();
 
   const [clients, setClients] = useState<ClientListItem[] | null>(null);
   const [query, setQuery] = useState('');
@@ -66,14 +74,28 @@ export default function ClientsLayout({ children }: { children: React.ReactNode 
         <div className="cw-rail-label">Accounts · {clients?.length ?? 0}</div>
         <div className="cw-rail-list">
           {filtered.map((c) => (
-            <Link
-              key={c.clientId}
-              href={`/clients/${c.clientId}`}
-              className={`cw-rail-item${c.clientId === activeClientId ? ' active' : ''}`}
-            >
-              <span className="cw-mono-badge">{monogram(c.name)}</span>
-              <span className="cw-rail-item-name">{c.name}</span>
-            </Link>
+            <div key={c.clientId}>
+              <Link
+                href={`/clients/${c.clientId}`}
+                className={`cw-rail-item${c.clientId === activeClientId ? ' active' : ''}`}
+              >
+                <span className="cw-mono-badge">{monogram(c.name)}</span>
+                <span className="cw-rail-item-name">{c.name}</span>
+              </Link>
+              {c.clientId === activeClientId &&
+                CLIENT_SECTIONS.map((sec) => {
+                  const href = `/clients/${c.clientId}${sec.path}`;
+                  return (
+                    <Link
+                      key={sec.path}
+                      href={href}
+                      className={`cw-rail-sub${pathname === href ? ' active' : ''}`}
+                    >
+                      {sec.label}
+                    </Link>
+                  );
+                })}
+            </div>
           ))}
           {clients !== null && filtered.length === 0 && (
             <span style={{ fontSize: 13, color: 'var(--cw-text-tertiary)', padding: '8px' }}>

@@ -426,6 +426,14 @@ pre.json-view, pre {
 .cw-rail-item.active { background: var(--blue-tint); }
 .cw-rail-item.active .cw-rail-item-name { color: var(--blue); font-weight: 600; }
 .cw-rail-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The selected client's own pages, indented under its name. */
+.cw-rail-sub {
+  all: unset; cursor: pointer; display: block;
+  padding: 7px 12px 7px 48px; border-radius: var(--radius-input);
+  font: 400 13px var(--font-sans); color: var(--gray-700);
+}
+.cw-rail-sub:hover { background: var(--gray-50); }
+.cw-rail-sub.active { color: var(--blue); font-weight: 600; }
 .cw-rail-spacer { flex: 1; }
 .cw-rail-footer { padding: 12px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--gray-500); }
 
